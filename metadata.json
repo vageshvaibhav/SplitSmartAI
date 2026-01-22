@@ -1,0 +1,9 @@
+
+{
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "name": "SplitSmart AI",
+  "description": "Intelligent multi-group expense splitting powered by Gemini AI."
+}
