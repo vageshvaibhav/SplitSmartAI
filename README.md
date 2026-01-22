@@ -1,0 +1,2 @@
+# SplitSmartAI
+SplitSmartAI app
