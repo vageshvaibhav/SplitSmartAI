@@ -100,7 +100,7 @@ const SplitSmart: React.FC = () => {
     const balances: Record<string, number> = {};
     vault.members.forEach(m => balances[m.id] = 0);
     vault.expenses.forEach(exp => {
-      const share = exp.amount / exp.splitWith.length;
+      const share = exp.amount / (exp.splitWith.length || 1);
       balances[exp.paidBy] += exp.amount;
       exp.splitWith.forEach(uid => { balances[uid] -= share; });
     });
@@ -227,11 +227,11 @@ const SplitSmart: React.FC = () => {
     if (!activeVault || !aiInput.trim()) return;
     setIsAiProcessing(true);
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
       const response = await ai.models.generateContent({
         model: 'gemini-3-flash-preview',
         contents: {
-          parts: [{ text: `Members: ${activeVault.members.map(m => m.name).join(', ')}. Input: "${aiInput}". JSON format: { title, amount, paidBy(name), splitWith(names) }` }]
+          parts: [{ text: `Members: ${activeVault.members.map(m => m.name).join(', ')}. Input: "${aiInput}". JSON format: { title: string, amount: number, paidBy: string(name), splitWith: string[](names) }` }]
         },
         config: {
           responseMimeType: "application/json",
@@ -247,7 +247,7 @@ const SplitSmart: React.FC = () => {
           }
         }
       });
-      const res = JSON.parse(response.text);
+      const res = JSON.parse(response.text || '{}');
       setExTitle(res.title || '');
       setExAmount(res.amount?.toString() || '');
       const payer = activeVault.members.find(m => m.name.toLowerCase() === res.paidBy?.toLowerCase());
